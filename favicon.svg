@@ -2,7 +2,7 @@
   <title>Yashi Piparsaniya</title>
   <defs>
     <radialGradient id="sparkBg" cx="50%" cy="46%" r="62%">
-      <stop offset="0%" stop-color="#38656A"/>
+      <stop offset="0%" stop-color="#9D4D70"/>
       <stop offset="100%" stop-color="#05070D"/>
     </radialGradient>
     <filter id="sparkGlow" x="-40%" y="-40%" width="180%" height="180%">
