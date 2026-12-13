@@ -367,26 +367,40 @@ function esc(str) {
   });
 }
 
+// Drawn icons: one 16px grid, 1.6 stroke, round caps. Styled by .yp-icon.
+const ICON = {
+  left: `<svg class="yp-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.75 3.25 5 8l4.75 4.75" /></svg>`,
+  right: `<svg class="yp-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.25 3.25 11 8l-4.75 4.75" /></svg>`,
+};
+
+function buildTags(items, label) {
+  if (!items?.length) return "";
+  return `<ul class="yp-tags"${label ? ` aria-label="${esc(label)}"` : ""}>${items
+    .map((item) => `<li>${esc(item)}</li>`)
+    .join("")}</ul>`;
+}
+
+function buildList(items, modifier = "") {
+  if (!items?.length) return "";
+  return `<ul class="yp-list${modifier ? ` ${modifier}` : ""}">${items
+    .map((item) => `<li>${esc(item)}</li>`)
+    .join("")}</ul>`;
+}
+
 function buildModalMarkup(fallbackMode) {
   return `
     <div class="yp-dialog" role="dialog" aria-modal="true" aria-labelledby="yp-portfolio-title">
-      <header class="yp-topbar">
-        <div class="yp-topbar__brand">
-          <span class="yp-topbar__dot" aria-hidden="true"></span>
-          <span>Yashi Piparsaniya · Interactive Dossier</span>
-        </div>
-        <div class="yp-topbar__actions">
-          ${
-            fallbackMode
-              ? ""
-              : `<button type="button" class="yp-close" data-yp-close="true">Back to 3D Story</button>`
-          }
-        </div>
-      </header>
+      ${
+        fallbackMode
+          ? ""
+          : `<header class="yp-topbar">
+        <button type="button" class="yp-close" data-yp-close="true">${ICON.left}<span>Back to 3D Story</span></button>
+      </header>`
+      }
       <div class="yp-scroll">
         ${
           fallbackMode
-            ? `<div class="yp-fallback-banner">WebGPU 3D mode requires a WebGPU-enabled browser (latest Chrome or Edge on desktop). Displaying the full interactive portfolio experience below.</div>`
+            ? `<p class="yp-fallback-banner">WebGPU 3D mode requires a WebGPU-enabled browser (latest Chrome or Edge on desktop). Displaying the full interactive portfolio experience below.</p>`
             : ""
         }
         <section class="yp-hero">
@@ -394,10 +408,14 @@ function buildModalMarkup(fallbackMode) {
             <img src="${esc(PROFILE.photo)}" alt="${esc(PROFILE.name)} at ${esc(PROFILE.photoCaption)}" />
             <figcaption class="yp-photo-card__caption">${esc(PROFILE.photoCaption)}</figcaption>
           </figure>
-          <div>
-            <div class="yp-hero__eyebrow">NIT Jamshedpur '28 · CGPA ${esc(PROFILE.cgpa)}</div>
-            <h2 class="yp-hero__name" id="yp-portfolio-title">Yashi <span>Piparsaniya</span></h2>
-            <p class="yp-hero__subtitle">${esc(PROFILE.degree)} · ${esc(PROFILE.location)}</p>
+          <div class="yp-hero__text">
+            <h2 class="yp-hero__name" id="yp-portfolio-title">${esc(PROFILE.name)}</h2>
+            <p class="yp-hero__subtitle">${esc(PROFILE.degree)}</p>
+            <p class="yp-hero__meta">
+              <span>NIT Jamshedpur '28</span>
+              <span>CGPA ${esc(PROFILE.cgpa)}</span>
+              <span>${esc(PROFILE.location)}</span>
+            </p>
             <p class="yp-hero__bio">${esc(PROFILE.bio)}</p>
             <div class="yp-hero__links">
               <a class="yp-link-pill yp-link-pill--primary" href="${esc(PROFILE.linkedin)}" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -408,75 +426,67 @@ function buildModalMarkup(fallbackMode) {
           </div>
         </section>
 
-        <section class="yp-stats" aria-label="Highlights">
+        <dl class="yp-stats" aria-label="Highlights">
           ${PROFILE.stats
             .map(
               (s) => `
             <div class="yp-stat">
-              <div class="yp-stat__value">${esc(s.value)}</div>
-              <div class="yp-stat__label">${esc(s.label)}</div>
+              <dt class="yp-stat__label">${esc(s.label)}</dt>
+              <dd class="yp-stat__value">${esc(s.value)}</dd>
             </div>`
             )
             .join("")}
-        </section>
+        </dl>
 
         <nav class="yp-tabs" aria-label="Portfolio sections">
-          <button type="button" class="yp-tab is-active" data-yp-tab="all">All</button>
-          <button type="button" class="yp-tab" data-yp-tab="experience">Experience</button>
-          <button type="button" class="yp-tab" data-yp-tab="projects">Projects</button>
-          <button type="button" class="yp-tab" data-yp-tab="skills">Skills</button>
-          <button type="button" class="yp-tab" data-yp-tab="achievements">Achievements &amp; Education</button>
+          <button type="button" class="yp-tab is-active" data-yp-tab="all" aria-pressed="true">All</button>
+          <button type="button" class="yp-tab" data-yp-tab="experience" aria-pressed="false">Experience</button>
+          <button type="button" class="yp-tab" data-yp-tab="projects" aria-pressed="false">Projects</button>
+          <button type="button" class="yp-tab" data-yp-tab="skills" aria-pressed="false">Skills</button>
+          <button type="button" class="yp-tab" data-yp-tab="achievements" aria-pressed="false">Achievements &amp; Education</button>
         </nav>
 
         <section class="yp-section" data-yp-section="experience">
           <h3 class="yp-section__title">Experience</h3>
-          ${PROFILE.experiences
-            .map(
-              (exp) => `
-            <article class="yp-card">
-              <div class="yp-card__header">
-                <div>
-                  <div class="yp-card__title">${esc(exp.org)}</div>
-                  <div class="yp-card__subtitle">${esc(exp.role)}</div>
-                </div>
-                <div class="yp-card__meta">${esc(exp.period)} · ${esc(exp.mode)}</div>
-              </div>
-              <ul class="yp-card__list">
-                ${exp.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}
-              </ul>
+          <div class="yp-entries">
+            ${PROFILE.experiences
+              .map(
+                (exp) => `
+            <article class="yp-entry">
+              <header class="yp-entry__head">
+                <h4 class="yp-entry__title">${esc(exp.org)}</h4>
+                <p class="yp-entry__meta"><span>${esc(exp.period)}</span><span>${esc(exp.mode)}</span></p>
+                <p class="yp-entry__role">${esc(exp.role)}</p>
+              </header>
+              ${buildList(exp.bullets)}
             </article>`
-            )
-            .join("")}
+              )
+              .join("")}
+          </div>
         </section>
 
         <section class="yp-section" data-yp-section="projects">
           <h3 class="yp-section__title">Featured Projects</h3>
-          <div class="yp-grid-2">
+          <div class="yp-entries yp-entries--cols">
             ${PROFILE.projects
               .map(
                 (proj) => `
-              <article class="yp-card">
-                <div class="yp-card__header">
-                  <div>
-                    <div class="yp-card__title">${esc(proj.name)}</div>
-                    <div class="yp-card__subtitle">${esc(proj.tagline)}</div>
-                  </div>
-                  <div class="yp-card__meta">
-                    ${proj.links
-                      .map(
-                        (l) =>
-                          `<a class="yp-link-pill" href="${esc(l.href)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`
-                      )
-                      .join(" ")}
-                  </div>
-                </div>
-                <div class="yp-chips">
-                  ${proj.stack.map((t) => `<span class="yp-chip">${esc(t)}</span>`).join("")}
-                </div>
-                <ul class="yp-card__list">
-                  ${proj.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}
-                </ul>
-              </article>`
+            <article class="yp-entry">
+              <header class="yp-entry__head">
+                <h4 class="yp-entry__title">${esc(proj.name)}</h4>
+                <p class="yp-entry__meta">
+                  ${proj.links
+                    .map(
+                      (l) =>
+                        `<a class="yp-link" href="${esc(l.href)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`
+                    )
+                    .join(" ")}
+                </p>
+                <p class="yp-entry__role">${esc(proj.tagline)}</p>
+              </header>
+              ${buildList(proj.bullets)}
+              ${buildTags(proj.stack, `${proj.name} stack`)}
+            </article>`
               )
               .join("")}
           </div>
@@ -484,43 +494,31 @@ function buildModalMarkup(fallbackMode) {
 
         <section class="yp-section" data-yp-section="skills">
           <h3 class="yp-section__title">Technical Skills</h3>
-          <div class="yp-grid-2">
+          <dl class="yp-skills">
             ${PROFILE.skills
               .map(
                 (sg) => `
-              <div class="yp-skill-group">
-                <div class="yp-skill-group__name">${esc(sg.group)}</div>
-                <div class="yp-chips">
-                  ${sg.items.map((item) => `<span class="yp-chip">${esc(item)}</span>`).join("")}
-                </div>
-              </div>`
+            <div class="yp-skill">
+              <dt class="yp-skill__name">${esc(sg.group)}</dt>
+              <dd class="yp-skill__items">${buildTags(sg.items)}</dd>
+            </div>`
               )
               .join("")}
-          </div>
+          </dl>
         </section>
 
         <section class="yp-section" data-yp-section="achievements">
           <h3 class="yp-section__title">Achievements &amp; Education</h3>
-          <article class="yp-card">
-            <div class="yp-card__header">
-              <div>
-                <div class="yp-card__title">${esc(PROFILE.college)}</div>
-                <div class="yp-card__subtitle">${esc(PROFILE.degree)} — CGPA: ${esc(PROFILE.cgpa)}</div>
-              </div>
-              <div class="yp-card__meta">${esc(PROFILE.years)} · ${esc(PROFILE.location)}</div>
-            </div>
-          </article>
-          <div class="yp-achievements">
-            ${PROFILE.achievements
-              .map(
-                (a) => `
-              <div class="yp-achievement">
-                <span class="yp-achievement__star" aria-hidden="true">&#10022;</span>
-                <span>${esc(a)}</span>
-              </div>`
-              )
-              .join("")}
+          <div class="yp-entries">
+            <article class="yp-entry">
+              <header class="yp-entry__head">
+                <h4 class="yp-entry__title">${esc(PROFILE.college)}</h4>
+                <p class="yp-entry__meta"><span>${esc(PROFILE.years)}</span><span>${esc(PROFILE.location)}</span></p>
+                <p class="yp-entry__role">${esc(PROFILE.degree)} — CGPA: ${esc(PROFILE.cgpa)}</p>
+              </header>
+            </article>
           </div>
+          ${buildList(PROFILE.achievements, "yp-list--cols")}
         </section>
       </div>
     </div>
@@ -529,25 +527,16 @@ function buildModalMarkup(fallbackMode) {
 
 function buildFloatingCardContent(card, chapterId, isCollapsed) {
   const detailsHtml = `
-    <div class="yp-float__title">${esc(card.title)}</div>
-    <div class="yp-float__subtitle">${esc(card.subtitle)}</div>
+    <p class="yp-float__subtitle">${esc(card.subtitle)}</p>
     ${card.desc ? `<p class="yp-float__desc">${esc(card.desc)}</p>` : ""}
-    ${
-      card.bullets?.length
-        ? `<ul class="yp-float__bullets">${card.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`
-        : ""
-    }
-    ${
-      card.chips?.length
-        ? `<div class="yp-float__chips">${card.chips.map((c) => `<span class="yp-float__chip">${esc(c)}</span>`).join("")}</div>`
-        : ""
-    }
+    ${buildList(card.bullets)}
+    ${buildTags(card.chips)}
     ${
       card.links?.length
         ? `<div class="yp-float__links">${card.links
             .map(
               (l) =>
-                `<a class="yp-float__link" href="${esc(l.href)}" ${
+                `<a class="yp-link" href="${esc(l.href)}" ${
                   l.href.startsWith("http") ? 'target="_blank" rel="noreferrer"' : ""
                 }>${esc(l.label)}</a>`
             )
@@ -563,11 +552,11 @@ function buildFloatingCardContent(card, chapterId, isCollapsed) {
           <img src="${esc(PROFILE.photo)}" alt="${esc(PROFILE.name)} full portrait at ${esc(PROFILE.photoCaption)}" />
           <figcaption class="yp-float__portrait-cap">${esc(PROFILE.photoCaption)}</figcaption>
         </figure>
-        <div style="display:flex;flex-direction:column;gap:9px;min-width:0;">
+        <div class="yp-float__details">
           ${detailsHtml}
         </div>
       </div>`
-    : detailsHtml;
+    : `<div class="yp-float__details">${detailsHtml}</div>`;
 
   const isChapter = typeof chapterId === "number";
   const prevDisabled = !isChapter || chapterId <= 1 ? "disabled" : "";
@@ -575,29 +564,26 @@ function buildFloatingCardContent(card, chapterId, isCollapsed) {
 
   return `
     <div class="yp-float__head">
-      <div class="yp-float__eyebrow">
-        <span class="yp-float__pulse" aria-hidden="true"></span>
-        <span class="yp-float__eyebrow-text">${esc(card.eyebrow)}</span>
-      </div>
-      <button type="button" class="yp-float__toggle" data-yp-float-toggle="true">
-        ${isCollapsed ? "Expand" : "Minimize"}
-      </button>
+      <h2 class="yp-float__title">${esc(card.title)}</h2>
+      <button type="button" class="yp-float__toggle" data-yp-float-toggle="true" aria-expanded="${
+        isCollapsed ? "false" : "true"
+      }">${isCollapsed ? "Expand" : "Minimize"}</button>
     </div>
     <div class="yp-float__body">
       ${bodyInner}
     </div>
     <div class="yp-float__foot">
-      <div class="yp-float__nav">
-        ${
-          isChapter
-            ? `
-          <button type="button" class="yp-float__btn" data-yp-prev="true" ${prevDisabled}>&#8592; Prev</button>
-          <button type="button" class="yp-float__btn" data-yp-next="true" ${nextDisabled}>Next &#8594;</button>
-        `
-            : ""
-        }
-      </div>
-      <button type="button" class="yp-float__btn yp-float__btn--accent" data-yp-open-full="true">Full Resume</button>
+      ${
+        isChapter
+          ? `
+        <div class="yp-float__nav">
+          <button type="button" class="yp-float__step" data-yp-prev="true" aria-label="Previous page" ${prevDisabled}>${ICON.left}</button>
+          <span class="yp-float__folio" aria-label="Page ${chapterId} of 17">${String(chapterId).padStart(2, "0")}<span aria-hidden="true"> / 17</span></span>
+          <button type="button" class="yp-float__step" data-yp-next="true" aria-label="Next page" ${nextDisabled}>${ICON.right}</button>
+        </div>`
+          : `<span class="yp-float__nav"></span>`
+      }
+      <button type="button" class="yp-float__open" data-yp-open-full="true">Full Resume</button>
     </div>
   `;
 }
@@ -615,9 +601,8 @@ function initPortfolioOverlay() {
   triggerBtn.className = "yp-trigger";
   triggerBtn.setAttribute("aria-label", "Open Yashi Piparsaniya Portfolio and Resume");
   triggerBtn.innerHTML = `
-    <img class="yp-trigger__avatar" src="${esc(PROFILE.photo)}" alt="" />
-    <span>Resume &amp; About</span>
-    <span class="yp-trigger__badge">Yashi</span>
+    <span class="yp-trigger__mark" aria-hidden="true"></span>
+    <span class="yp-trigger__label">Resume &amp; About</span>
   `;
 
   const floatCard = document.createElement("aside");
@@ -649,7 +634,10 @@ function initPortfolioOverlay() {
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const target = tab.dataset.ypTab;
-        tabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+        tabs.forEach((t) => {
+          t.classList.toggle("is-active", t === tab);
+          t.setAttribute("aria-pressed", t === tab ? "true" : "false");
+        });
         sections.forEach((sec) => {
           sec.hidden = target !== "all" && sec.dataset.ypSection !== target;
         });
@@ -686,6 +674,7 @@ function initPortfolioOverlay() {
       return;
     }
 
+    floatCard.setAttribute("aria-label", card.eyebrow);
     floatCard.classList.toggle("is-hero-page", Boolean(card.isHeroPage));
     floatCard.classList.toggle("is-collapsed", isFloatCollapsed);
     floatCard.innerHTML = buildFloatingCardContent(card, chapterId, isFloatCollapsed);
@@ -695,7 +684,10 @@ function initPortfolioOverlay() {
       isFloatCollapsed = !isFloatCollapsed;
       floatCard.classList.toggle("is-collapsed", isFloatCollapsed);
       const btn = floatCard.querySelector("[data-yp-float-toggle]");
-      if (btn) btn.textContent = isFloatCollapsed ? "Expand" : "Minimize";
+      if (btn) {
+        btn.textContent = isFloatCollapsed ? "Expand" : "Minimize";
+        btn.setAttribute("aria-expanded", isFloatCollapsed ? "false" : "true");
+      }
     });
 
     floatCard.querySelector("[data-yp-open-full]")?.addEventListener("click", (e) => {

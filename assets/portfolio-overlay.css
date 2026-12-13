@@ -1,170 +1,242 @@
-/* Yashi Piparsaniya — Interactive Portfolio, Floating Chapter Cards & Resume Drawer */
+/* ==========================================================================
+   Yashi Piparsaniya — loose pages from the storybook
+   Index tab · chapter slip · résumé sheet
+
+   The 3D story is the work; these are its paper. Everything here is drawn
+   from the world itself: the cream of the story's light (#fff6dc), the
+   leather and gold of the book on the opening stage, and MaruBuri, the
+   face the story is told in.
+   ========================================================================== */
+
+/* The story's own typeface. The 3D bundle registers it too, but only once
+   WebGPU starts; declaring it here keeps the fallback résumé in voice. */
+@font-face {
+  font-family: "MaruBuriGlobalBold";
+  src: url("/fonts/maruburi-bold/maruburi-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.yp-trigger,
+.yp-float,
+.yp-modal {
+  --yp-paper: #fff6dc;
+  --yp-paper-white: #fffdf7;
+  --yp-ink: #2b1a13;
+  --yp-ink-body: #40291f;
+  --yp-ink-soft: #6a5346;
+  --yp-leather: #3b241a;
+  --yp-leather-lift: #523327;
+  --yp-gold: #c9973f;
+  --yp-gold-deep: #84561a;
+  --yp-rule: rgba(59, 36, 26, 0.15);
+  --yp-rule-strong: rgba(59, 36, 26, 0.3);
+
+  --yp-display: "MaruBuriGlobalBold", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --yp-text: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --yp-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Paper tooth: a brown fractal grain, tiled, over a faint top-lit wash. */
+  --yp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --yp-sheet: var(--yp-grain), linear-gradient(178deg, #fffaea 0%, var(--yp-paper) 42%, #fbeed0 100%);
+}
+
+.yp-float :where(h2, h3, h4, p, ul, dl, dd, figure),
+.yp-modal :where(h2, h3, h4, p, ul, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.yp-float :where(button, a),
+.yp-modal :where(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.yp-float :focus-visible,
+.yp-modal :focus-visible {
+  outline: 2px solid var(--yp-gold-deep);
+  outline-offset: 2px;
+}
+
+.yp-trigger ::selection,
+.yp-float ::selection,
+.yp-modal ::selection {
+  background: rgba(201, 151, 63, 0.4);
+  color: var(--yp-ink);
+}
+
+.yp-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --------------------------------------------------------------------------
+   Index tab — a paper tab on the page's fore-edge that opens the résumé
+   -------------------------------------------------------------------------- */
 .yp-trigger {
   position: fixed;
-  top: clamp(12px, 2.6vw, 18px);
-  right: clamp(14px, 3vw, 24px);
+  top: clamp(5px, calc(3vw - 9px), 11px);
+  right: 0;
   z-index: 1250;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 14px 5px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(253, 230, 138, 0.42);
-  background: rgba(11, 16, 32, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 28px rgba(5, 7, 13, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: #fffaf0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  gap: 9px;
+  height: 32px;
+  margin: 0;
+  padding: 0 24px 0 13px;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: var(--yp-sheet);
+  color: var(--yp-ink);
+  font: 700 13px/1 var(--yp-display);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    -1px 1px 2px rgba(43, 26, 19, 0.18),
+    -8px 10px 22px -10px rgba(43, 26, 19, 0.5);
+  transform: translateX(9px);
+  transition: transform 0.55s var(--yp-ease), box-shadow 0.55s var(--yp-ease);
 }
 
 .yp-trigger:hover,
 .yp-trigger:focus-visible {
-  transform: translateY(-1px);
-  border-color: rgba(253, 230, 138, 0.85);
-  background: rgba(15, 23, 46, 0.92);
-  box-shadow: 0 12px 32px rgba(5, 7, 13, 0.48), 0 0 20px rgba(214, 168, 79, 0.28);
-  outline: none;
+  transform: translateX(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    -1px 1px 2px rgba(43, 26, 19, 0.2),
+    -12px 14px 28px -10px rgba(43, 26, 19, 0.55);
 }
 
-.yp-trigger__avatar {
-  width: 28px;
-  height: 28px;
+.yp-trigger:active {
+  transform: translateX(4px);
+}
+
+.yp-trigger:focus-visible {
+  outline: 2px solid var(--yp-gold-deep);
+  outline-offset: -5px;
+}
+
+/* The story's cue: a lit dot inside a ring. */
+.yp-trigger__mark {
+  width: 7px;
+  height: 7px;
+  margin: 0 3px;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 25%;
-  border: 1.5px solid #fde68a;
+  background: var(--yp-gold);
+  outline: 1.5px solid rgba(201, 151, 63, 0.55);
+  outline-offset: 2.5px;
   flex-shrink: 0;
 }
 
-.yp-trigger__badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(253, 230, 138, 0.16);
-  color: #fde68a;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.yp-trigger__label {
+  transform: translateY(0.5px);
 }
 
-/* Floating Contextual Chapter Card */
+/* --------------------------------------------------------------------------
+   Chapter slip — a note tucked into each page of the story
+   -------------------------------------------------------------------------- */
 .yp-float {
   position: fixed;
   left: clamp(12px, 2.6vw, 28px);
   bottom: clamp(14px, 3vh, 26px);
   z-index: 1180;
-  width: min(440px, calc(100vw - 24px));
-  max-height: min(76vh, 640px);
+  width: min(392px, calc(100vw - 24px));
+  max-height: min(72vh, 620px);
   display: flex;
   flex-direction: column;
-  border-radius: 20px;
-  border: 1px solid rgba(253, 230, 138, 0.28);
-  background: linear-gradient(160deg, rgba(10, 15, 30, 0.84) 0%, rgba(7, 11, 22, 0.90) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 22px 60px rgba(3, 6, 15, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: #f4f7fb;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  border-radius: 5px;
+  background: var(--yp-sheet);
+  color: var(--yp-ink);
+  font-family: var(--yp-text);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 1px 1px rgba(43, 26, 19, 0.16),
+    0 10px 20px -8px rgba(43, 26, 19, 0.3),
+    0 30px 60px -20px rgba(43, 26, 19, 0.5);
   overflow: hidden;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(26px) rotate(-1.6deg);
+  transform-origin: 0% 100%;
   pointer-events: none;
-  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.3s ease;
+  transition: opacity 0.45s ease, transform 0.9s var(--yp-ease);
 }
 
 .yp-float.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   pointer-events: auto;
 }
 
 .yp-float.is-hero-page {
-  width: min(580px, calc(100vw - 24px));
+  width: min(548px, calc(100vw - 24px));
 }
 
 .yp-float.is-collapsed {
   width: auto;
-  min-width: 240px;
+  min-width: 220px;
   max-width: min(340px, calc(100vw - 24px));
 }
 
 .yp-float__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  padding: 11px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  gap: 16px;
+  padding: 16px 18px 0;
 }
 
-.yp-float.is-collapsed .yp-float__head {
-  border-bottom: 0;
-}
-
-.yp-float__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #fde68a;
+.yp-float__title {
   min-width: 0;
-}
-
-.yp-float__eyebrow-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.yp-float__pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fde68a;
-  box-shadow: 0 0 10px #fde68a;
-  flex-shrink: 0;
+  font: 700 19px/1.24 var(--yp-display);
+  letter-spacing: -0.005em;
+  color: var(--yp-ink);
+  text-wrap: balance;
 }
 
 .yp-float__toggle {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.18s ease, background 0.18s ease;
+  margin: 1px 0 0;
+  padding: 5px 0 5px 4px;
+  border: 0;
+  background: none;
+  color: var(--yp-ink-soft);
+  font: 600 11px/1 var(--yp-text);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .yp-float__toggle:hover {
-  border-color: rgba(253, 230, 138, 0.6);
-  background: rgba(253, 230, 138, 0.14);
+  color: var(--yp-ink);
+  text-decoration-color: var(--yp-gold);
 }
 
-.yp-float__body {
-  padding: 14px 16px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+.yp-float.is-collapsed .yp-float__head {
+  align-items: center;
+  padding: 11px 16px 11px 18px;
+}
+
+.yp-float.is-collapsed .yp-float__title {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .yp-float.is-collapsed .yp-float__body,
@@ -172,167 +244,266 @@
   display: none;
 }
 
-.yp-float__body::-webkit-scrollbar {
-  width: 5px;
+.yp-float__body {
+  padding: 6px 18px 17px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 36, 26, 0.28) transparent;
 }
 
-.yp-float__body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
+.yp-float__details {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  align-content: start;
 }
 
 .yp-float__hero-grid {
   display: grid;
-  grid-template-columns: 185px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
+  padding-top: 6px;
 }
 
-.yp-float__portrait {
-  position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1.5px solid rgba(253, 230, 138, 0.52);
-  background: radial-gradient(circle at 50% 30%, #1d2948, #070b16);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+/* A photograph tipped into the page. */
+.yp-float__portrait,
+.yp-photo-card {
+  padding: 6px 6px 0;
+  border-radius: 2px;
+  background: var(--yp-paper-white);
+  box-shadow:
+    0 0 0 1px rgba(59, 36, 26, 0.07),
+    0 1px 2px rgba(43, 26, 19, 0.2),
+    0 14px 24px -12px rgba(43, 26, 19, 0.5);
+  transform: rotate(-2deg);
 }
 
-.yp-float__portrait img {
-  width: 100%;
-  height: 245px;
-  object-fit: contain;
+.yp-float__portrait img,
+.yp-photo-card img {
   display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 1px;
 }
 
-.yp-float__portrait-cap {
-  padding: 5px 8px;
-  background: rgba(5, 7, 13, 0.85);
-  border-top: 1px solid rgba(253, 230, 138, 0.22);
-  color: #fde68a;
-  font-size: 10.5px;
-  font-weight: 600;
+.yp-float__portrait-cap,
+.yp-photo-card__caption {
+  padding: 7px 2px 8px;
+  color: var(--yp-ink-soft);
+  font: 600 10px/1.3 var(--yp-text);
   text-align: center;
-}
-
-.yp-float__title {
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.24;
-  color: #ffffff;
+  text-wrap: balance;
 }
 
 .yp-float__subtitle {
-  margin-top: 3px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #f8c6da;
-  line-height: 1.38;
+  color: var(--yp-gold-deep);
+  font: 600 12.5px/1.42 var(--yp-text);
 }
 
 .yp-float__desc {
+  color: var(--yp-ink-body);
+  font-size: 13.5px;
+  line-height: 1.58;
+}
+
+.yp-float .yp-list {
+  gap: 6px;
+}
+
+.yp-float .yp-list li {
   font-size: 13px;
-  line-height: 1.55;
-  color: #dce5f2;
+  line-height: 1.52;
 }
 
-.yp-float__bullets {
-  padding-left: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12.8px;
-  line-height: 1.5;
-  color: #dce5f2;
+.yp-float .yp-tags {
+  gap: 4px 13px;
 }
 
-.yp-float__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.yp-float__chip {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(244, 168, 198, 0.16);
-  border: 1px solid rgba(244, 168, 198, 0.38);
-  color: #ffe6f0;
-  font-size: 11px;
-  font-weight: 600;
+.yp-float .yp-tags li {
+  font-size: 11.5px;
 }
 
 .yp-float__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-}
-
-.yp-float__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(253, 230, 138, 0.34);
-  background: rgba(253, 230, 138, 0.1);
-  color: #fde68a;
-  font-size: 11.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.16s ease, border-color 0.16s ease;
-}
-
-.yp-float__link:hover {
-  background: rgba(253, 230, 138, 0.22);
-  border-color: #fde68a;
+  gap: 5px 16px;
+  padding-top: 1px;
 }
 
 .yp-float__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(5, 8, 18, 0.55);
+  gap: 10px;
+  padding: 9px 12px 9px 11px;
+  border-top: 1px solid var(--yp-rule);
+  background: rgba(59, 36, 26, 0.035);
+  flex-shrink: 0;
 }
 
 .yp-float__nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
-.yp-float__btn {
-  padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f4f7fb;
-  font-size: 11.5px;
-  font-weight: 600;
+.yp-float__step {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--yp-rule-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--yp-ink);
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.yp-float__btn:hover:not(:disabled) {
-  border-color: rgba(253, 230, 138, 0.65);
-  background: rgba(253, 230, 138, 0.16);
-  color: #fffaf0;
+.yp-float__step:hover:not(:disabled) {
+  border-color: var(--yp-leather);
+  background: var(--yp-leather);
+  color: var(--yp-paper);
 }
 
-.yp-float__btn:disabled {
-  opacity: 0.36;
+.yp-float__step:disabled {
+  opacity: 0.32;
   cursor: default;
 }
 
-.yp-float__btn--accent {
-  border-color: rgba(253, 230, 138, 0.52);
-  background: rgba(253, 230, 138, 0.14);
-  color: #fde68a;
+.yp-float__folio {
+  min-width: 56px;
+  color: var(--yp-ink);
+  font: 700 13px/1 var(--yp-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-align: center;
 }
 
-/* Full Portfolio Modal */
+.yp-float__folio span {
+  color: var(--yp-ink-soft);
+}
+
+/* Leather: the one filled control, bound like the book's cover. */
+.yp-float__open,
+.yp-link-pill--primary {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--yp-leather-lift) 0%, var(--yp-leather) 100%);
+  color: var(--yp-paper);
+  font: 700 13px/1 var(--yp-display);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 220, 0.16),
+    0 1px 2px rgba(43, 26, 19, 0.4),
+    0 6px 12px -6px rgba(43, 26, 19, 0.55);
+  transition: transform 0.35s var(--yp-ease), box-shadow 0.35s var(--yp-ease), background 0.2s ease;
+}
+
+.yp-float__open {
+  padding: 9px 15px 8px;
+}
+
+.yp-float__open:hover,
+.yp-link-pill--primary:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #603d2e 0%, #452a1f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 220, 0.2),
+    0 2px 3px rgba(43, 26, 19, 0.35),
+    0 10px 16px -8px rgba(43, 26, 19, 0.6);
+}
+
+.yp-float__open:active,
+.yp-link-pill--primary:active {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   Shared paper typography: lists, tags, links
+   -------------------------------------------------------------------------- */
+.yp-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.yp-list li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--yp-ink-body);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Gold lozenge, after the clasps on the cover. */
+.yp-list li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.66em;
+  width: 5px;
+  height: 5px;
+  background: var(--yp-gold);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.yp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  list-style: none;
+}
+
+.yp-tags li {
+  position: relative;
+  padding-left: 11px;
+  color: var(--yp-ink-soft);
+  font: 600 12.5px/1.45 var(--yp-text);
+}
+
+.yp-tags li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--yp-gold);
+  transform: translateY(-50%);
+}
+
+.yp-link,
+.yp-link-pill:not(.yp-link-pill--primary) {
+  color: var(--yp-ink);
+  font: 600 12.5px/1.4 var(--yp-text);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-color: var(--yp-gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3.5px;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.yp-link:hover,
+.yp-link-pill:not(.yp-link-pill--primary):hover {
+  color: var(--yp-gold-deep);
+  text-decoration-color: var(--yp-gold-deep);
+}
+
+/* --------------------------------------------------------------------------
+   Résumé sheet — the full page, lifted out of the book
+   -------------------------------------------------------------------------- */
 .yp-modal {
   position: fixed;
   inset: 0;
@@ -340,322 +511,304 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 3vw, 28px);
-  background: rgba(5, 7, 13, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: clamp(10px, 3vw, 32px);
+  background: rgba(34, 20, 14, 0.5);
+  backdrop-filter: blur(9px) saturate(0.85);
+  -webkit-backdrop-filter: blur(9px) saturate(0.85);
+  color: var(--yp-ink);
+  font-family: var(--yp-text);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #f4f7fb;
   touch-action: pan-y;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
 
 .yp-modal.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.28s ease, visibility 0s;
+  transition: opacity 0.35s ease, visibility 0s;
 }
 
+/* No WebGPU: stand on the opening stage's rose light instead of the scene. */
 .yp-modal.is-fallback {
-  background: radial-gradient(circle at 18% 15%, rgba(98, 162, 168, 0.25), transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(214, 168, 79, 0.2), transparent 40%),
-    #070b16;
+  background: radial-gradient(ellipse 72% 62% at 50% 46%, #dfa5bc 0%, #eecad7 36%, #faedf1 64%, #ffffff 84%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .yp-dialog {
   position: relative;
-  width: min(1040px, 100%);
-  max-height: min(90vh, 920px);
+  width: min(900px, 100%);
+  max-height: min(92vh, 980px);
+  max-height: min(92dvh, 980px);
   display: flex;
   flex-direction: column;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(155deg, rgba(14, 21, 40, 0.96) 0%, rgba(8, 12, 24, 0.98) 100%);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  background: var(--yp-sheet);
+  /* The lower edges are the page block beneath this sheet. */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 2px 0 -1px #f2e4c1,
+    0 3px 0 -1px rgba(59, 36, 26, 0.22),
+    0 5px 0 -2px #ecdcb6,
+    0 6px 0 -2px rgba(59, 36, 26, 0.2),
+    0 18px 30px -12px rgba(30, 17, 11, 0.5),
+    0 50px 90px -30px rgba(30, 17, 11, 0.7);
   overflow: hidden;
-  transform: translateY(14px) scale(0.985);
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateY(36px) rotate(0.7deg);
+  transition: transform 0.8s var(--yp-ease);
 }
 
 .yp-modal.is-open .yp-dialog {
-  transform: translateY(0) scale(1);
+  transform: none;
+}
+
+/* Title-page frame, after the inset panel on the book's cover. */
+.yp-dialog::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 2;
+  border: 1px solid rgba(201, 151, 63, 0.6);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 .yp-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(11, 16, 32, 0.7);
+  padding: 20px clamp(20px, 5.5vw, 60px) 0;
   flex-shrink: 0;
-}
-
-.yp-topbar__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #fde68a;
-}
-
-.yp-topbar__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fde68a;
-  box-shadow: 0 0 12px #fde68a;
-}
-
-.yp-topbar__actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .yp-close {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  margin-left: -9px;
+  padding: 7px 13px 7px 8px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f4f7fb;
-  font-size: 12px;
-  font-weight: 600;
+  background: transparent;
+  color: var(--yp-ink-soft);
+  font: 600 12.5px/1 var(--yp-text);
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.yp-close:hover,
-.yp-close:focus-visible {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(253, 230, 138, 0.6);
-  outline: none;
+.yp-close .yp-icon {
+  transition: transform 0.35s var(--yp-ease);
+}
+
+.yp-close:hover {
+  border-color: var(--yp-rule-strong);
+  color: var(--yp-ink);
+}
+
+.yp-close:hover .yp-icon {
+  transform: translateX(-2px);
 }
 
 .yp-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 40px);
+  padding: clamp(16px, 2.6vw, 26px) clamp(20px, 5.5vw, 60px) clamp(36px, 5vw, 60px);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: clamp(18px, 3vw, 28px);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 36, 26, 0.28) transparent;
+  /* Text dissolves before it reaches the frame. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 30px), transparent 100%);
 }
 
-.yp-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.yp-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+.yp-modal.is-fallback .yp-scroll {
+  padding-top: clamp(32px, 5vw, 54px);
 }
 
 .yp-fallback-banner {
-  padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(98, 162, 168, 0.4);
-  background: rgba(98, 162, 168, 0.12);
-  color: #dbf1ff;
+  max-width: 72ch;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--yp-rule);
+  color: var(--yp-ink-soft);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .yp-hero {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 26px;
+  grid-template-columns: clamp(150px, 24%, 204px) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 52px);
   align-items: center;
-  padding: 22px;
-  border-radius: 20px;
-  border: 1px solid rgba(253, 230, 138, 0.2);
-  background: radial-gradient(circle at 15% 20%, rgba(232, 159, 181, 0.18), transparent 55%),
-    radial-gradient(circle at 90% 80%, rgba(214, 168, 79, 0.12), transparent 50%),
-    rgba(255, 255, 255, 0.03);
 }
 
 .yp-photo-card {
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1.5px solid rgba(253, 230, 138, 0.55);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  aspect-ratio: 3 / 4;
-  background: radial-gradient(circle at 50% 35%, #192440, #070b16);
+  padding: 8px 8px 0;
+  transform: rotate(-7deg) translateY(12px);
+  transition: transform 1s var(--yp-ease) 0.1s;
 }
 
-.yp-photo-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
+.yp-modal.is-open .yp-photo-card {
+  transform: rotate(-2.2deg);
 }
 
 .yp-photo-card__caption {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(5, 7, 13, 0.82);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(253, 230, 138, 0.3);
-  color: #fde68a;
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.yp-hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(244, 168, 198, 0.18);
-  border: 1px solid rgba(244, 168, 198, 0.42);
-  color: #ffe6f0;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 12px;
+  padding: 9px 4px 10px;
+  font-size: 10.5px;
 }
 
 .yp-hero__name {
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-}
-
-.yp-hero__name span {
-  color: #fde68a;
+  color: var(--yp-ink);
+  font: 700 clamp(34px, 5.6vw, 56px) / 1.04 var(--yp-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 
 .yp-hero__subtitle {
-  margin-top: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #b9d7e6;
-  line-height: 1.45;
+  margin-top: 14px;
+  color: var(--yp-ink);
+  font: 600 15px/1.45 var(--yp-text);
+}
+
+.yp-hero__meta,
+.yp-entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  color: var(--yp-ink-soft);
+  font: 500 13px/1.5 var(--yp-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.yp-hero__meta {
+  margin-top: 4px;
+}
+
+/* Each separator hangs to the left of its item, so one that would open a
+   wrapped line falls outside the box and is clipped. */
+.yp-hero__meta span,
+.yp-entry__meta span {
+  position: relative;
+}
+
+.yp-hero__meta span:not(:last-child),
+.yp-entry__meta span:not(:last-child) {
+  margin-right: 19px;
+}
+
+.yp-hero__meta span::before,
+.yp-entry__meta span::before {
+  content: "·";
+  position: absolute;
+  left: -12px;
+  color: var(--yp-gold-deep);
 }
 
 .yp-hero__bio {
-  margin-top: 12px;
-  font-size: 14px;
-  line-height: 1.65;
-  color: #cbd5e1;
+  max-width: 62ch;
+  margin-top: 14px;
+  color: var(--yp-ink-body);
+  font-size: 15px;
+  line-height: 1.66;
 }
 
 .yp-hero__links {
-  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-}
-
-.yp-link-pill {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-}
-
-.yp-link-pill:hover,
-.yp-link-pill:focus-visible {
-  transform: translateY(-1px);
-  border-color: #fde68a;
-  background: rgba(253, 230, 138, 0.14);
-  color: #fffaf0;
-  outline: none;
+  gap: 10px 20px;
+  margin-top: 20px;
 }
 
 .yp-link-pill--primary {
-  border-color: rgba(253, 230, 138, 0.65);
-  background: rgba(253, 230, 138, 0.16);
-  color: #fde68a;
+  padding: 10px 18px 9px;
+  font-size: 13.5px;
 }
 
+.yp-link-pill:not(.yp-link-pill--primary) {
+  font-size: 13.5px;
+}
+
+/* Highlights, set like a contents page: label, leaders, figure. */
 .yp-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(28px, 5vw, 56px);
+  padding: 8px 0;
+  border-block: 3px double var(--yp-rule-strong);
 }
 
 .yp-stat {
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.035);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 10px;
+  padding: 9px 0;
+}
+
+/* The leader starts where the label's last line ends, so a wrapped label
+   still runs its dots out to the figure. */
+.yp-stat__label {
+  position: relative;
+  overflow: hidden;
+  color: var(--yp-ink-soft);
+  font: 500 13.5px/1.4 var(--yp-text);
+}
+
+.yp-stat__label::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  margin-left: 10px;
+  border-bottom: 1.5px dotted var(--yp-rule-strong);
+  transform: translateY(0.98em);
 }
 
 .yp-stat__value {
-  font-size: 20px;
-  font-weight: 800;
-  color: #fde68a;
-  line-height: 1.2;
-}
-
-.yp-stat__label {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #b8c7d9;
-  line-height: 1.35;
+  color: var(--yp-ink);
+  font: 700 16px/1.18 var(--yp-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .yp-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px clamp(16px, 3vw, 28px);
+  border-bottom: 1px solid var(--yp-rule);
 }
 
 .yp-tab {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: #cbd5e1;
-  font-size: 13px;
-  font-weight: 600;
+  margin-bottom: -1px;
+  padding: 8px 0 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--yp-ink-soft);
+  font: 600 13.5px/1.2 var(--yp-text);
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .yp-tab:hover {
-  border-color: rgba(253, 230, 138, 0.45);
-  color: #ffffff;
+  color: var(--yp-ink);
+  border-bottom-color: var(--yp-rule-strong);
 }
 
 .yp-tab.is-active {
-  border-color: #fde68a;
-  background: rgba(253, 230, 138, 0.18);
-  color: #fde68a;
+  color: var(--yp-ink);
+  border-bottom-color: var(--yp-gold);
 }
 
 .yp-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .yp-section[hidden] {
@@ -663,124 +816,145 @@
 }
 
 .yp-section__title {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #f8c6da;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--yp-ink);
+  font: 700 22px/1.2 var(--yp-display);
 }
 
-.yp-grid-2 {
+.yp-section__title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--yp-rule-strong);
+}
+
+.yp-entries {
   display: grid;
+}
+
+.yp-entry {
+  display: grid;
+  gap: 11px;
+  align-content: start;
+  min-width: 0;
+}
+
+.yp-entry + .yp-entry {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--yp-rule);
+}
+
+.yp-entries--cols {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
 }
 
-.yp-card {
-  padding: 18px 20px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(255, 255, 255, 0.035);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.yp-entries--cols .yp-entry {
+  padding-right: clamp(18px, 3.2vw, 32px);
 }
 
-.yp-card__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+.yp-entries--cols .yp-entry + .yp-entry {
+  margin-top: 0;
+  padding: 0 0 0 clamp(18px, 3.2vw, 32px);
+  border-top: 0;
+  border-left: 1px solid var(--yp-rule);
 }
 
-.yp-card__title {
-  font-size: 17px;
-  font-weight: 700;
-  color: #ffffff;
+/* Title and dates share the first line; the role runs the full measure. */
+.yp-entry__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 18px;
 }
 
-.yp-card__subtitle {
-  margin-top: 2px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #fde68a;
+.yp-entry__title {
+  color: var(--yp-ink);
+  font: 700 18px/1.25 var(--yp-display);
 }
 
-.yp-card__meta {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-  text-align: right;
+.yp-entry__role {
+  grid-column: 1 / -1;
+  color: var(--yp-gold-deep);
+  font: 600 13.5px/1.42 var(--yp-text);
+  text-wrap: pretty;
+}
+
+.yp-entry__meta {
+  flex-shrink: 0;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
-.yp-card__list {
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: #d6e0ec;
-  font-size: 13.5px;
-  line-height: 1.55;
+.yp-entry .yp-tags {
+  margin-top: 2px;
 }
 
-.yp-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+/* Flows down then across, so uneven items keep an even rhythm. */
+.yp-list--cols {
+  display: block;
+  columns: 2;
+  column-gap: clamp(28px, 5vw, 56px);
 }
 
-.yp-chip {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(244, 168, 198, 0.14);
-  border: 1px solid rgba(244, 168, 198, 0.36);
-  color: #ffe6f0;
-  font-size: 12px;
-  font-weight: 600;
+.yp-list--cols li {
+  break-inside: avoid;
+  margin-bottom: 10px;
 }
 
-.yp-skill-group {
-  padding: 15px 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.yp-skill-group__name {
-  font-size: 13px;
-  font-weight: 700;
-  color: #fde68a;
-  letter-spacing: 0.04em;
-}
-
-.yp-achievements {
+.yp-skills {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
 }
 
-.yp-achievement {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 13px 15px;
-  border-radius: 14px;
-  border: 1px solid rgba(253, 230, 138, 0.18);
-  background: rgba(253, 230, 138, 0.04);
-  font-size: 13.5px;
-  line-height: 1.48;
-  color: #e2e8f0;
+.yp-skill {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 4px 20px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--yp-rule);
 }
 
-.yp-achievement__star {
-  color: #fde68a;
-  font-size: 14px;
-  line-height: 1.3;
-  flex-shrink: 0;
+.yp-skill:first-child {
+  padding-top: 0;
+}
+
+.yp-skill:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.yp-skill__name {
+  color: var(--yp-ink);
+  font: 700 14px/1.4 var(--yp-display);
+}
+
+/* --------------------------------------------------------------------------
+   Sizes
+   -------------------------------------------------------------------------- */
+
+/* Keep the slip clear of the story's page-number pill at centre bottom. */
+@media (max-width: 1240px) {
+  .yp-float {
+    bottom: 54px;
+  }
+}
+
+@media (pointer: coarse) {
+  .yp-float__step {
+    width: 36px;
+    height: 36px;
+  }
+
+  .yp-float__toggle {
+    padding: 10px 0 10px 8px;
+  }
+
+  .yp-float__open {
+    padding: 12px 17px 11px;
+  }
 }
 
 @media (max-width: 780px) {
@@ -791,45 +965,109 @@
     bottom: 52px;
     width: auto;
     max-height: 52vh;
+    max-height: 52dvh;
+  }
+
+  .yp-float.is-collapsed {
+    right: auto;
+    max-width: calc(100vw - 20px);
   }
 
   .yp-float__hero-grid {
-    grid-template-columns: 118px minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
   }
 
-  .yp-float__portrait img {
-    height: 158px;
+  .yp-modal {
+    padding: 8px;
+  }
+
+  .yp-dialog {
+    max-height: 96vh;
+    max-height: 96dvh;
+  }
+
+  .yp-dialog::after {
+    inset: 5px;
   }
 
   .yp-hero {
     grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 26px;
   }
 
   .yp-photo-card {
-    max-width: 240px;
-    margin: 0 auto;
+    width: 150px;
+    margin-left: 6px;
   }
 
   .yp-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .yp-grid-2,
-  .yp-achievements {
     grid-template-columns: 1fr;
   }
 
-  .yp-card__header {
-    flex-direction: column;
-    gap: 4px;
+  .yp-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .yp-card__meta {
-    text-align: left;
-  }
-
-  .yp-trigger__badge {
+  .yp-tabs::-webkit-scrollbar {
     display: none;
+  }
+
+  .yp-entries--cols {
+    grid-template-columns: 1fr;
+  }
+
+  .yp-list--cols {
+    columns: 1;
+  }
+
+  .yp-entries--cols .yp-entry {
+    padding-right: 0;
+  }
+
+  .yp-entries--cols .yp-entry + .yp-entry {
+    margin-top: 20px;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--yp-rule);
+    border-left: 0;
+  }
+
+  /* Phone: title, role, then dates. */
+  .yp-entry__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .yp-entry__meta {
+    order: 3;
+  }
+
+  .yp-skill {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-trigger,
+  .yp-float,
+  .yp-dialog,
+  .yp-photo-card,
+  .yp-float__open,
+  .yp-link-pill--primary,
+  .yp-close .yp-icon {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
+
+  .yp-float,
+  .yp-dialog {
+    transform: none;
+  }
+
+  .yp-photo-card,
+  .yp-modal.is-open .yp-photo-card {
+    transform: rotate(-2.2deg);
   }
 }
